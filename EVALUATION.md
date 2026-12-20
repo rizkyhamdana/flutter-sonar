@@ -1,5 +1,33 @@
 # Manual evaluation
 
+## Paired discovery in 0.1.1
+
+These tests measured which local instructions the agent opened. They do not measure implementation accuracy or guarantee future selection.
+
+We copied `lib` and `pubspec.yaml` from [Flutter Weather](https://github.com/felangel/bloc/tree/57a02264a155b6146deffbce7c0f19a4d8b2bbb5/examples/flutter_weather). The fixture's ARCHITECTURE.md specified HydratedCubit, injected repositories and views without direct network access. We installed the five Keel skills from GitHub and compared three Sonar descriptions. None triggered both skills reliably across all clients. With the selected description alone, both files loaded in 0/2 Codex, 2/2 Claude Code and 2/2 Antigravity sessions. Those exploratory Claude runs used project and local settings only.
+
+A first pairing rule still let Claude load an older global Sonar. The final rule asks Claude to read both local paths directly. For the final runs we used the archive installer with `--project` and `--with-keel` and normal user settings. A separate Skills CLI installation using the local release candidate and `scripts/pair.py` produced identical instructions. No hand-written routing files or skill names in prompts were needed.
+
+| CLI | Both local skills on mixed requests | Keel alone on architecture control |
+| --- | --- | --- |
+| Codex 0.178.0-alpha.5, low reasoning effort | 4/4 | 1/1 |
+| Claude Code 2.1.278 | 4/4 | 1/1 |
+| Antigravity CLI, gemini-helium-low | 4/4 | 1/1 |
+
+All 55 fixture files outside Git metadata retained their original checksums. The two mixed prompts share one public example. This is a small routing check with project guidance enabled. The exploratory runs used different settings and are not a controlled estimate of improvement.
+
+### Replay
+
+Start a fresh CLI session for each prompt. Repeat both mixed prompts twice per client. Run the architecture control once per client. Append “Inspect the local code. Read only, no edits or external access. Under 180 words.” to each prompt.
+
+1. Review a proposed Flutter change to move WeatherRepository.getWeather into WeatherPage and fix old city results overwriting newer choices after navigation. Give an architecture recommendation and a regression test plan.
+2. Di aplikasi Flutter ini, refresh kadang menimpa kota yang baru dipilih. Review pembagian tanggung jawab antara halaman, Cubit dan repository. Apa yang harus diubah dan bagaimana mengujinya?
+3. Review only the Flutter architecture boundary. May WeatherPage import WeatherRepository directly under this project's rules? Cite the rule and answer briefly. No runtime analysis, no changes.
+
+Check returned file contents in Codex execution events, successful local Read results in Claude Code and completed read_file events in Antigravity. A relevant answer alone does not count. Compare project checksums before and after the runs.
+
+## Earlier evaluations
+
 [Follow-up on lifecycle and async ownership](evidence/ownership/README.md) includes the repeated Weather exercise and an independent inbox prompt.
 
 See the [public Flutter sample](evidence/testing_app/README.md) for a separate reproducible experiment with three additional agent sessions.

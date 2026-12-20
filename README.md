@@ -25,7 +25,7 @@ From a Flutter project, use the [Skills CLI](https://github.com/vercel-labs/skil
 npx skills add rizkyhamdana/flutter-sonar --skill flutter-sonar
 ```
 
-Or download the [v0.1.0 archive](https://github.com/rizkyhamdana/flutter-sonar/releases/download/v0.1.0/flutter-sonar-v0.1.0.zip), extract it and run `python3 install.py` from the extracted folder for a personal installation. Use Python 3.10 or later. Choose one installation method per client.
+Or download the [v0.1.1 archive](https://github.com/rizkyhamdana/flutter-sonar/releases/download/v0.1.1/flutter-sonar-v0.1.1.zip), extract it and run `python3 install.py` from the extracted folder for a personal installation. Use Python 3.10 or later. Choose one installation method per client.
 
 | Local client | Try this after installation |
 | --- | --- |
@@ -96,6 +96,22 @@ The coverage score measures topics addressed in one diagnostic answer per client
 | A feature request with competing user outcomes | [Product decisions](skills/flutter-sonar/references/product.md) |
 
 Sonar works independently and respects your project's conventions. For architecture rules and debt tracking, see [Flutter Keel](https://github.com/rizkyhamdana/flutter-keel).
+
+## Pair with Flutter Keel
+
+For a mixed review, Keel checks where a change belongs. Sonar traces what happens when the user leaves a screen or requests finish out of order. Try asking *“Should the page fetch data directly? Refresh sometimes overwrites my latest selection. How should we test this?”*
+
+Installing the skills alone leaves selection to the agent. For consistent project guidance, run the following from the Flutter project root. Skip the first line if Keel is already installed locally.
+
+```sh
+npx -y skills add rizkyhamdana/flutter-keel -a codex claude-code antigravity -y
+npx -y skills add rizkyhamdana/flutter-sonar --skill flutter-sonar -a codex claude-code antigravity -y
+python3 .agents/skills/flutter-sonar/scripts/pair.py
+```
+
+Alternatively, with Keel installed locally, run `python3 install.py --project /path/to/app --with-keel` from the extracted Sonar archive for a fresh install.
+
+The opt-in setup adds a marked block to `AGENTS.md`, `CLAUDE.md` and `GEMINI.md`, creating missing files. It preserves existing instructions and skips identical blocks. Review project rules for contradictions and open a fresh session. Remove the blocks between the flutter-sonar markers to undo pairing. No changes to Keel or global settings are required. See the [routing evaluation](EVALUATION.md) for limitations.
 
 ## Contributing
 

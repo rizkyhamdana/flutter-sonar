@@ -1,13 +1,13 @@
 ---
 name: flutter-sonar
-description: Diagnose Flutter mobile build delays, runtime bugs, jank, memory growth and lifecycle failures. Use for Flutter feature work, behavior reviews, regression tests and learning from product or engineering decisions. Skip standalone architecture audits.
+description: Flutter code review, debugging and regression tests. Use for Flutter changes involving async state, stale responses, navigation, lifecycle, performance, builds, memory or product behavior. For mixed architecture and behavior requests, read both flutter-sonar and flutter-keel when installed, even if one is already active. Skip standalone architecture audits.
 ---
 
 # Flutter Sonar
 
 Reply in the user's language. Identify the requested scope. Keep diagnosis and review read-only. When asked to implement, complete and verify the change. Keep trivial edits brief.
 
-Read relevant project instructions, SDK constraints, locked dependencies and the closest existing flow. Respect ARCHITECTURE.md and project conventions. If Flutter Keel is present, leave architecture audits and baseline management to Keel. Never require Keel or create architecture files just to run Sonar.
+Read relevant project instructions, SDK constraints, locked dependencies and the closest existing flow. Respect ARCHITECTURE.md and project conventions. For mixed architecture and behavior work, load the installed flutter-keel skill if available and not already active. Use its guidance for layer boundaries and dependency placement. Use Sonar for runtime behavior, ownership and regression tests. Give one recommendation that satisfies both. Leave audits and baseline management to Keel and only run them on request. Without Keel, follow project conventions. Never install a companion or create configuration files just to run Sonar.
 
 Open only the relevant local guides relative to this skill's directory. Combine them when a change crosses boundaries. If a guide is inaccessible, state that limitation. For animation issues, identify the ticker owner and check for unused controllers before adding visibility workarounds.
 

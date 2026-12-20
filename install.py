@@ -2,10 +2,15 @@
 import argparse
 from pathlib import Path
 import shutil
+import runpy
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--project", type=Path, help="Existing project directory")
+parser.add_argument("--with-keel", action="store_true",
+                    help="Add project instructions for mixed reviews with installed Flutter Keel")
 args = parser.parse_args()
+if args.with_keel and not args.project:
+    parser.error("--with-keel requires --project")
 base = (args.project or Path.home()).expanduser().resolve(strict=True)
 src = Path(__file__).resolve().parent / "skills" / "flutter-sonar"
 
@@ -35,8 +40,15 @@ for parent in [".agents", ".claude"]:
         raise SystemExit(f"Existing installation differs. Review {dest}")
     if not dest.exists():
         pending.append(dest)
+instructions = []
+if args.with_keel:
+    pairing = runpy.run_path(str(src / "scripts/pair.py"))
+    instructions = pairing["plan"](base)
+
 for dest in pending:
     shutil.copytree(src, dest)
     print(f"Installed {dest}")
-if not pending:
+if instructions:
+    pairing["apply"](instructions)
+if not pending and not instructions:
     print("Already installed.")

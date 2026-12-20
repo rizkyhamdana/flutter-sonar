@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.1] — 2026-12-20
+
+- Improved skill discovery for reviews combining Flutter architecture and runtime behavior.
+- Added optional project setup for Flutter Keel through the Skills CLI distribution and the archive installer. Existing standalone installs keep their behavior.
+
 ## [0.1.0] — 2026-12-20
 
 - Strengthened ownership checks across navigation, session changes, stale errors and cleanup. Added repeated lifecycle reviews and four race tests.
