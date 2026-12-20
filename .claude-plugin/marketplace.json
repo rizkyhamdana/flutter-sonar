@@ -1,0 +1,14 @@
+{
+  "name": "flutter-sonar",
+  "owner": {
+    "name": "rizkyhamdana"
+  },
+  "plugins": [
+    {
+      "name": "flutter-sonar",
+      "source": "./",
+      "description": "Diagnose Flutter build and runtime problems, test mobile behavior and explain engineering decisions with evidence."
+    }
+  ],
+  "description": "Diagnose Flutter build and runtime problems, test mobile behavior and explain engineering decisions with evidence."
+}

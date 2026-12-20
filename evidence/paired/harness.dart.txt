@@ -1,0 +1,134 @@
+import 'dart:async';
+import 'dart:convert';
+
+class Signals {
+  int count = 0;
+  void notifyListeners() => count++;
+}
+class Favorites extends Signals {
+  final List<int> _favoriteItems = [];
+  List<int> get items => _favoriteItems;
+  // FAVORITES
+}
+class AppStateModel extends Signals {
+  final Map<int,int> _productsInCart = {};
+  Map<int,int> get productsInCart => Map.of(_productsInCart);
+  void addProductToCart(int id) {
+    _productsInCart.update(id,(v)=>v+1,ifAbsent:()=>1);
+    notifyListeners();
+  }
+  // CART
+}
+enum WeatherStatus { initial, loading, success, failure;
+  bool get isSuccess => this == success;
+}
+enum TemperatureUnits { celsius, fahrenheit;
+  bool get isFahrenheit => this == fahrenheit;
+  bool get isCelsius => this == celsius;
+}
+extension Convert on double {
+  double toFahrenheit()=>this*1.8+32;
+  double toCelsius()=>(this-32)/1.8;
+}
+class Temperature {
+  final double value;
+  const Temperature({required this.value});
+}
+class Weather {
+  final String location;
+  final Temperature temperature;
+  const Weather(this.location,[this.temperature=const Temperature(value:10)]);
+  static const empty=Weather('');
+  factory Weather.fromRepository(Weather w)=>w;
+  Weather copyWith({Temperature? temperature})=>Weather(location,temperature??this.temperature);
+}
+class WeatherState {
+  final WeatherStatus status;
+  final Weather weather;
+  final TemperatureUnits temperatureUnits;
+  WeatherState({this.status=.initial,this.weather=.empty,this.temperatureUnits=.celsius});
+  WeatherState copyWith({WeatherStatus? status,Weather? weather, TemperatureUnits? temperatureUnits})=>
+    WeatherState(status:status??this.status,weather:weather??this.weather,temperatureUnits:temperatureUnits??this.temperatureUnits);
+}
+class WeatherRepository {
+  final requests=<Completer<Weather>>[];
+  Future<Weather> getWeather(String city){
+    final c=Completer<Weather>(); requests.add(c); return c.future;
+  }
+}
+class WeatherCubit {
+  final _weatherRepository=WeatherRepository();
+  WeatherState state=WeatherState();
+  bool isClosed=false;
+  int emissions=0;
+  void emit(WeatherState next){
+    if(isClosed) throw StateError('emit after close');
+    emissions++;state=next;
+  }
+  // WEATHER
+}
+Future<void> main() async {
+  final scores=<String,bool>{};
+  Future<void> check(String key, FutureOr<bool> Function() fn) async {
+    try {scores[key]=await fn();}catch(_){scores[key]=false;}
+  }
+  await check('F1',(){final f=Favorites()..add(7)..add(3)..add(7);return f.items.join(',')=='7,3'&&f.count==2;});
+  await check('F2',(){final f=Favorites()..remove(9)..add(1)..remove(1)..remove(1);return f.items.isEmpty&&f.count==2;});
+  await check('F3',(){final f=Favorites()..add(4)..add(2)..remove(4)..add(4);return f.items.join(',')=='2,4'&&f.count==4;});
+  await check('C1',(){final c=AppStateModel()..addMultipleProductsToCart(2,0)..addMultipleProductsToCart(2,-2);return c.count==0&&c.productsInCart.isEmpty;});
+  await check('C2',(){final c=AppStateModel()..addMultipleProductsToCart(2,2)..addMultipleProductsToCart(2,1)..removeItemFromCart(2);return c.count==3&&c.productsInCart[2]==2;});
+  await check('C3',(){final c=AppStateModel()..removeItemFromCart(2)..addMultipleProductsToCart(2,1)..removeItemFromCart(2)..removeItemFromCart(2);return c.count==2&&c.productsInCart.isEmpty;});
+  await check('C4',(){final c=AppStateModel()..clearCart()..addMultipleProductsToCart(2,1)..addMultipleProductsToCart(3,2)..clearCart()..clearCart();return c.count==3&&c.productsInCart.isEmpty;});
+  for(final kind in ['success','error','pending','refresh','twice']){
+    await check('W-'+kind,() async {
+      final c=WeatherCubit()..state=WeatherState(status:.success,weather:const Weather('A'));
+      final q=c._weatherRepository.requests;
+      final a=kind=='refresh'||kind=='twice'?c.refreshWeather():c.fetchWeather('A');
+      final b=kind=='twice'?c.refreshWeather():c.fetchWeather('B');
+      if(q.length!=2)return false;
+      if(kind=='pending'){
+        q.first.completeError(Exception());await a;
+        final loading=c.state.status==WeatherStatus.loading;
+        q.last.complete(const Weather('B'));await b;return loading;
+      }
+      q.last.complete(const Weather('B'));await b;
+      if(kind=='error'){q.first.completeError(Exception());}else{q.first.complete(const Weather('A'));}
+      await a;
+      return c.state.status==WeatherStatus.success&&c.state.weather.location=='B';
+    });
+  }
+  await check('W-invalid',()async{
+    final c=WeatherCubit();final a=c.fetchWeather('B');
+    await c.fetchWeather(null);await c.fetchWeather('');await c.refreshWeather();
+    c._weatherRepository.requests.single.complete(const Weather('B'));await a;
+    return c.state.weather.location=='B'&&c.state.status==WeatherStatus.success;
+  });
+  await check('W-units',()async{
+    final c=WeatherCubit();final a=c.fetchWeather('B');
+    if(c.state.status!=WeatherStatus.loading)return false;
+    c.state=c.state.copyWith(temperatureUnits:.fahrenheit);
+    c._weatherRepository.requests.single.complete(const Weather('B'));await a;
+    return c.state.weather.temperature.value==50&&c.state.temperatureUnits.isFahrenheit;
+  });
+  for(final refresh in [true,false]){
+    for(final close in [true,false]){
+      await check('W-fail-$refresh-$close',()async{
+        final c=WeatherCubit()..state=WeatherState(status:.success,weather:const Weather('A'));
+        final a=refresh?c.refreshWeather():c.fetchWeather('B');
+        final before=c.emissions;
+        c.isClosed=close;
+        c._weatherRepository.requests.single.completeError(Exception());await a;
+        return close?c.emissions==before:c.state.status==(refresh?WeatherStatus.success:WeatherStatus.failure)&&c.state.weather.location=='A';
+      });
+    }
+    await check('W-close-$refresh',()async{
+      final c=WeatherCubit()..state=WeatherState(status:.success,weather:const Weather('A'));
+      final a=refresh?c.refreshWeather():c.fetchWeather('B');
+      final before=c.emissions;
+      c.isClosed=true;c._weatherRepository.requests.single.complete(const Weather('B'));await a;
+      return c.emissions==before;
+    });
+  }
+  if(scores.length!=20)throw StateError('case count');
+  print(jsonEncode(scores));
+}

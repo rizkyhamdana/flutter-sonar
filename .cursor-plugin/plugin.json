@@ -1,0 +1,10 @@
+{
+  "name": "flutter-sonar",
+  "version": "0.1.0",
+  "description": "Diagnose Flutter build and runtime problems, test mobile behavior and explain engineering decisions with evidence.",
+  "author": {
+    "name": "rizkyhamdana"
+  },
+  "license": "MIT",
+  "skills": "./skills/"
+}

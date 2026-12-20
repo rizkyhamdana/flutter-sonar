@@ -1,0 +1,11 @@
+void add(int itemNo) {
+  if (_favoriteItems.contains(itemNo)) return;
+  _favoriteItems.add(itemNo);
+  notifyListeners();
+}
+
+void remove(int itemNo) {
+  if (_favoriteItems.remove(itemNo)) {
+    notifyListeners();
+  }
+}

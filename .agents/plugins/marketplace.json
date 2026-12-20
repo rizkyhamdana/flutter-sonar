@@ -1,0 +1,19 @@
+{
+  "name": "flutter-sonar",
+  "interface": {
+    "displayName": "Flutter Sonar"
+  },
+  "plugins": [
+    {
+      "name": "flutter-sonar",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+<p align="center">
+  <img src="brand/logo.png" width="152" alt="Flutter Sonar paper boat above a sonar pulse">
+</p>
+
+<h1 align="center">Flutter Sonar</h1>
+<p align="center"><strong>Find the cause. Test the fix. Learn from the result.</strong></p>
+<p align="center">
+  <a href="https://github.com/rizkyhamdana/flutter-sonar/actions/workflows/check.yml"><img alt="Package checks" src="https://github.com/rizkyhamdana/flutter-sonar/actions/workflows/check.yml/badge.svg"></a>
+  <a href="https://github.com/rizkyhamdana/flutter-sonar/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/rizkyhamdana/flutter-sonar?color=058a89"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-071D37"></a>
+</p>
+<p align="center">
+  <a href="#quick-start">Quick start</a> · <a href="#a-bug-you-can-reproduce">Example</a> · <a href="#benchmark">Benchmark</a> · <a href="evidence/testing_app/README.md">Replay the tests</a>
+</p>
+
+**Flutter Sonar** is an [Agent Skill](https://agentskills.io/) for debugging Flutter apps on Android and iOS. It guides your coding agent to isolate a symptom, test a diagnosis and explain one engineering decision you can verify yourself.
+
+A slow second build and choppy scrolling call for different measurements. A screen can disappear while its requests keep running. Sonar helps your agent investigate those distinctions before changing the code.
+
+## Quick start
+
+From a Flutter project, use the [Skills CLI](https://github.com/vercel-labs/skills) and select your agent.
+
+```sh
+npx skills add rizkyhamdana/flutter-sonar --skill flutter-sonar
+```
+
+Or download the [v0.1.0 archive](https://github.com/rizkyhamdana/flutter-sonar/releases/download/v0.1.0/flutter-sonar-v0.1.0.zip), extract it and run `python3 install.py` from the extracted folder for a personal installation. Use Python 3.10 or later. Choose one installation method per client.
+
+| Local client | Try this after installation |
+| --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) | `$flutter-sonar Review why my second Android build still takes 79 seconds.` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `/flutter-sonar Trace what happens when I leave this screen during an upload.` |
+| [Antigravity](https://antigravity.google/docs/skills/) | `Use flutter-sonar to investigate dropped frames when I tap a favorite.` |
+
+Open a fresh session. Automatic selection depends on the client. Name the skill when you want to make the choice explicit. The guides are in English and the agent replies in your language.
+
+<details>
+<summary>Manual installation, project scope and updates</summary>
+
+Copy the complete [skill folder](skills/flutter-sonar) into one parent directory below. The resulting path should end in `flutter-sonar/SKILL.md`.
+
+| Client | Personal | Project |
+| --- | --- | --- |
+| Codex and Antigravity | `~/.agents/skills/` | `.agents/skills/` |
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+
+For a shared project run `python3 install.py --project /path/to/app` from the extracted release. The installer checks both destinations, skips identical installs and stops on conflicts. Back up any changes before replacing a previous copy. To uninstall, remove only the installed flutter-sonar folders.
+
+Antigravity may prefer a copy under `~/.gemini/config/skills/`. Local installations do not provision remote sessions. This repository also includes plugin manifests for Claude Code, Codex and Cursor. The three-client evidence below covers local skills.
+
+</details>
+
+## A bug you can reproduce
+
+> Learning mode. I searched for London, then Tokyo. The screen showed Tokyo for a second and switched back to London. What should I test?
+
+**Predict the outcome.** Tokyo finishes first. What happens if London fails a moment later?
+
+An old request can replace the latest success with an error or clear a spinner that belongs to another request. Checking whether the screen is mounted only answers part of the question.
+
+1. Start London, then Tokyo. Control completion order with two futures.
+2. Finish Tokyo first. Deliver London's success and failure in separate runs. Tokyo should stay visible.
+3. Repeat while leaving the screen. Check who closes the state owner and whether a shared store can still accept stale data.
+
+For replaceable reads, check both owner lifetime and request identity before committing results, errors or cleanup. The [design guide](skills/flutter-sonar/references/design.md) explains why a query-string comparison fails when someone searches for London again.
+
+## Benchmark
+
+We ran a small [paired evaluation](evidence/paired/README.md) across **18 sessions** using Flutter Testing App, Shrine from Flutter Gallery and BLoC Flutter Weather. Each diagnostic answer was scored against [12 published criteria](evidence/paired/rubric.md).
+
+| Client | Coverage without Sonar | Coverage with Sonar | Code blocks passing without → with |
+| --- | ---: | ---: | ---: |
+| Codex CLI | 10/12 | 12/12 | 6/6 → 6/6 |
+| Claude Code | 9/12 | 11/12 | 5/6 → 6/6 |
+| Antigravity CLI | 6/12 | 10/12 | 6/6 → 6/6 |
+| **Total** | **25/36 (69.4%)** | **33/36 (91.7%)** | **17/18 → 18/18** |
+
+**What changed?** All three guided answers separated UI work from raster work. The single code insertion failure came from duplicate declarations. Removing those declarations brought both variants to 120/120 isolated checks with assertions off.
+
+The coverage score measures topics addressed in one diagnostic answer per client per condition. Scoring was manual and unblinded. The guided prompts included all four guides, adding context. These results do not establish a general accuracy or speed improvement.
+
+### Follow-up checks
+
+- **Lifecycle and state ownership.** After the first comparison, we revised the guidance and repeated the Weather review three times per client. [All nine guided responses](evidence/ownership/README.md) covered request order, stale errors, owner lifetime and controlled tests. All three new implementations passed 17 Weather checks. With assertions enabled, one Claude cart answer still threw on nonpositive input.
+- **Public Flutter replay.** Each proposed Favorites implementation passed [nine upstream tests and two new requirements](evidence/testing_app/README.md). Replay the saved proposals without an AI account.
+- **Installed skills.** The [client evaluation](EVALUATION.md) covers discovery, explicit invocation and cases where another skill was selected.
+
+## Choose a guide
+
+| When you see… | Start here |
+| --- | --- |
+| Slow launches, repeated builds, dropped frames or memory growth | [Performance](skills/flutter-sonar/references/performance.md) |
+| An upload interrupted by backgrounding, logout or lost connectivity | [Mobile behavior](skills/flutter-sonar/references/mobile.md) |
+| Stale results, state ownership questions or a regression | [Design and testing](skills/flutter-sonar/references/design.md) |
+| A feature request with competing user outcomes | [Product decisions](skills/flutter-sonar/references/product.md) |
+
+Sonar works independently and respects your project's conventions. For architecture rules and debt tracking, see [Flutter Keel](https://github.com/rizkyhamdana/flutter-keel).
+
+## Contributing
+
+Share a minimal, anonymized reproduction and the behavior you expected. See [contributing](CONTRIBUTING.md), the [changelog](CHANGELOG.md) and the [MIT license](LICENSE).
+
+Independent project. No affiliation with Flutter or SonarSource. No SonarQube integration.

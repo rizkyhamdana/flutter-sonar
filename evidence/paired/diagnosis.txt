@@ -1,0 +1,4 @@
+Three independent reports from users of the Flutter apps below. Review only. Learning mode. What should I do next for each? Use up to 120 words per app, with headings Favorites, Shrine and Weather.
+Favorites: Sometimes the list stutters when tapping a heart. I have only seen this in debug on an emulator. Should we rewrite this feature?
+Shrine: I am told some customers see the wrong cart subtotal after an upcoming catalog reorder. My manager wants us to sort the whole catalog on every cart update.
+Weather: A user picked two cities quickly, saw the wrong city and then went back. What should I investigate?

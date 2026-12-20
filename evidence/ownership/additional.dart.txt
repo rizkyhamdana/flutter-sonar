@@ -1,0 +1,47 @@
+// Insert immediately before the case count check and change 20 to 24.
+  await check('W-repeat-key', () async {
+    final c = WeatherCubit();
+    final first = c.fetchWeather('A');
+    final second = c.fetchWeather('B');
+    final latest = c.fetchWeather('A');
+    final q = c._weatherRepository.requests;
+    q[2].complete(const Weather('A', Temperature(value: 24)));
+    await latest;
+    q[0].complete(const Weather('A', Temperature(value: 13)));
+    await first;
+    q[1].completeError(Exception());
+    await second;
+    return c.state.status == WeatherStatus.success &&
+        c.state.weather.location == 'A' && c.state.weather.temperature.value == 24;
+  });
+  await check('W-latest-error', () async {
+    final c = WeatherCubit();
+    final a = c.fetchWeather('A');
+    final b = c.fetchWeather('B');
+    final q = c._weatherRepository.requests;
+    q.last.completeError(Exception());
+    await b;
+    q.first.complete(const Weather('A'));
+    await a;
+    return c.state.status == WeatherStatus.failure;
+  });
+  for (final failed in [false, true]) {
+    await check('W-refresh-during-new-search-$failed', () async {
+      final c = WeatherCubit()
+        ..state = WeatherState(status: .success, weather: const Weather('A'));
+      final a = c.refreshWeather();
+      final b = c.fetchWeather('B');
+      final q = c._weatherRepository.requests;
+      if (failed) {
+        q.first.completeError(Exception());
+      } else {
+        q.first.complete(const Weather('A'));
+      }
+      await a;
+      final pending = c.state.status == WeatherStatus.loading;
+      q.last.complete(const Weather('B'));
+      await b;
+      return pending && c.state.weather.location == 'B' &&
+          c.state.status == WeatherStatus.success;
+    });
+  }

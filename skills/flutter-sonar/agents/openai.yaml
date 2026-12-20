@@ -1,0 +1,3 @@
+interface:
+  display_name: "Flutter Sonar"
+  short_description: "Diagnose Flutter issues and learn from the evidence"
