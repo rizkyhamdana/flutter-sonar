@@ -19,6 +19,18 @@ A slow second build and choppy scrolling call for different measurements. A scre
 
 ## Quick start
 
+**Install directly from GitHub Releases** with Node.js 18+ and npm. This version-pinned command works independently of npm registry availability.
+
+```sh
+npx -y --package=https://github.com/rizkyhamdana/flutter-sonar/releases/download/v0.1.3/flutter-sonar-0.1.3.tgz flutter-sonar
+```
+
+Append `install --global` for non-interactive setup. You can also append any command below in place of using the registry shorthand.
+
+### npm registry shorthand
+
+Use these shorter commands once [flutter-sonar on npm](https://www.npmjs.com/package/flutter-sonar) is published by rizkyhamdana.
+
 Run the interactive installer with Node.js 18+ and npm. Choose your scope, the agents you use and whether to include Flutter Keel.
 
 ```sh
@@ -66,7 +78,7 @@ The CLI records ownership in `.flutter-sonar/installation.json` under your home 
 
 For a previous global installation, run `npx flutter-sonar install -g --agents all` to register matching files. Earlier files remain user-owned. Use `npx flutter-sonar --unpair` to remove matching legacy global blocks. The previous `--global-pair` option still works. Avoid combining the legacy project pairing script and managed project installation in the same directory.
 
-The [GitHub package](https://github.com/rizkyhamdana/flutter-sonar/releases/download/v0.1.3/flutter-sonar-0.1.3.tgz) contains the same CLI as npm.
+The [GitHub package](https://github.com/rizkyhamdana/flutter-sonar/releases/download/v0.1.3/flutter-sonar-0.1.3.tgz) contains the CLI and both bundled skills.
 
 </details>
 
