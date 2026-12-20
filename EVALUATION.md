@@ -1,5 +1,9 @@
 # Manual evaluation
 
+## Interactive CLI in 0.1.3
+
+A project installation on the Flutter Weather fixture was reviewed with the two mixed prompts below. Codex and Claude Code each loaded both skills and completed both reviews. Global guidance was also present. A second pair of reviews per client on the final tarball completed successfully. One Claude session selected identical global copies, so two additional Claude Code runs restricted to project and local settings confirmed that both packaged skills loaded and both reviews completed. The fixture checksums stayed unchanged. Antigravity opened both skill files on the first attempt but the session stopped for insufficient credits. Its second attempt was blocked before review. Neither attempt counts as a completed review. Earlier Antigravity results below apply to earlier versions.
+
 ## Global pairing in 0.1.2
 
 The global guidance was exercised on the Flutter Weather fixture described below, without project skills, pairing files or skill names in the prompts. One English and one Indonesian mixed review per CLI produced six successful reads of both global skills (2/2 each for Codex, Claude Code and Antigravity). The project checksums stayed unchanged. This checks discovery on one machine and one example. It does not measure answer quality or guarantee automatic selection.

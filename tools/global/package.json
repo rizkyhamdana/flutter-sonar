@@ -1,9 +1,23 @@
 {
   "name": "flutter-sonar",
-  "version": "0.1.2",
-  "private": true,
+  "version": "0.1.3",
   "license": "MIT",
-  "engines": { "node": ">=18" },
-  "bin": { "flutter-sonar": "install.cjs" },
-  "files": ["install.cjs", "skills", "KEEL-LICENSE", "LICENSE"]
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "flutter-sonar": "install.cjs"
+  },
+  "files": [
+    "install.cjs",
+    "skills",
+    "KEEL-LICENSE",
+    "LICENSE"
+  ],
+  "description": "Install and manage Flutter Sonar and optional Flutter Keel for local AI coding agents",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rizkyhamdana/flutter-sonar.git"
+  },
+  "author": "Rizky Hamdana"
 }

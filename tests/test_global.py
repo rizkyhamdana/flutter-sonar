@@ -20,6 +20,7 @@ class GlobalInstallTests(unittest.TestCase):
         self.home.mkdir()
         self.cli = base / "install.cjs"
         shutil.copy(ROOT / "tools/global/install.cjs", self.cli)
+        shutil.copy(ROOT / "tools/global/package.json", base)
         for name in NAMES:
             d = base / "skills" / name
             d.mkdir(parents=True)
@@ -80,3 +81,42 @@ class GlobalInstallTests(unittest.TestCase):
         self.invoke("--global-pair")
         self.assertTrue(link.is_symlink())
         self.assertEqual((link / "SKILL.md").read_text(), "flutter-sonar")
+
+    def test_lifecycle(self):
+        self.invoke("install", "-g", "--agents", "all")
+        self.assertIn("OK.", self.invoke("doctor"))
+        entry = self.home / ".agents/skills/flutter-sonar/SKILL.md"
+        entry.unlink()
+        self.invoke("doctor", ok=False)
+        self.invoke("update")
+        self.assertTrue(entry.exists())
+        entry.write_text("my changes")
+        self.invoke("uninstall", ok=False)
+        self.assertTrue(self.rules[0].read_text().count("flutter-sonar-global"))
+        entry.write_text("flutter-sonar")
+        self.invoke("uninstall", "--global")
+        self.assertFalse(entry.exists())
+        self.assertEqual(self.rules[0].read_bytes(), b"Existing instructions\r\n")
+
+    def test_project_claude_only(self):
+        (self.home / "pubspec.yaml").touch()
+        self.invoke("install", "--agents", "claude-code")
+        self.assertIn(".claude/skills/flutter-sonar", (self.home / "CLAUDE.md").read_text())
+        self.assertFalse((self.home / ".agents").exists())
+        self.invoke("doctor", "--project")
+        self.invoke("uninstall", "--project")
+
+    def test_solo_preserves_unmanaged_skill(self):
+        path = self.home / ".agents/skills/flutter-sonar/SKILL.md"
+        path.parent.mkdir(parents=True)
+        path.write_text("flutter-sonar")
+        self.invoke("install", "-g", "--agents", "codex", "--solo")
+        self.assertFalse((self.home / ".agents/skills/flutter-keel").exists())
+        self.invoke("uninstall", "--global")
+        self.assertTrue(path.exists())
+
+    def test_auto_detect_and_project_guard(self):
+        self.invoke("install", ok=False)
+        self.invoke("install", "--global")
+        self.assertIn("codex", self.invoke("doctor"))
+        self.assertFalse((self.home / "AGENTS.md").exists())

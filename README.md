@@ -19,15 +19,37 @@ A slow second build and choppy scrolling call for different measurements. A scre
 
 ## Quick start
 
-### Install Sonar and Keel once for all Flutter projects
-
-Run this command from any directory with Node.js 18+ and npx. It downloads the versioned package from GitHub Releases. Start a fresh Codex, Claude Code or Antigravity session afterward.
+Run the interactive installer with Node.js 18+ and npm. Choose your scope, the agents you use and whether to include Flutter Keel.
 
 ```sh
-npx -y --package=https://github.com/rizkyhamdana/flutter-sonar/releases/download/v0.1.2/flutter-sonar-0.1.2.tgz flutter-sonar --global-pair
+npx flutter-sonar
 ```
 
-**No per-project setup.** Try asking “Refresh sometimes overwrites my latest selection. Should the page call the repository directly? How do we test the fix?”
+**Prefer one command for all your Flutter projects?** Run this from any directory and open a fresh agent session.
+
+```sh
+npx flutter-sonar install --global
+```
+
+The CLI detects Codex, Claude Code and Antigravity from their configuration directories or commands on PATH. It selects all three if none are detected. Override the selection with `--agents all` or a comma-separated list such as `--agents codex,claude-code`. For Antigravity use `antigravity`.
+
+### Manage an installation
+
+| Command | What it does |
+| --- | --- |
+| `npx flutter-sonar install -g --dry-run` | Preview changes without writing skills or rules |
+| `npx flutter-sonar install` | Install in the current Flutter project root |
+| `npx flutter-sonar install -g --solo` | Install Sonar alone without pairing rules |
+| `npx flutter-sonar doctor` | Check selected skill files, pairing rules and recorded version |
+| `npx flutter-sonar@latest update` | Apply the latest npm package and restore missing managed files |
+| `npx flutter-sonar uninstall` | Remove managed files and pairing blocks, preserving pre-existing skills |
+| `npx flutter-sonar --version` | Print the CLI version |
+
+Doctor, update and uninstall prefer the managed project in the current directory, then the global installation. Pass `--global` or `--project` to choose explicitly. Append `--dry-run` before making changes. Update uses the running package, so use `@latest` to fetch the newest version.
+
+### What pairing does
+
+Try asking “Refresh sometimes overwrites my latest selection. Should the page call the repository directly? How do we test the fix?”
 
 | Flutter task | Guidance |
 | --- | --- |
@@ -35,15 +57,16 @@ npx -y --package=https://github.com/rizkyhamdana/flutter-sonar/releases/download
 | Architecture audit only | Keel |
 | Runtime debugging only | Sonar |
 
-The installer adds six skills under `~/.agents/skills` and `~/.claude/skills` and a marked Flutter-only block in `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md` and `~/.gemini/GEMINI.md`. It creates missing files and prefers local project guidance. Your project files stay untouched. Automatic selection still depends on the client. See the [global checks](EVALUATION.md).
+The CLI bundles Sonar, [Flutter Keel](https://github.com/rizkyhamdana/flutter-keel/tree/65104ea1f0b48ce558977ccb051c3503ae809210) and four Keel commands. Global setup uses `~/.agents/skills` for Codex and Antigravity and `~/.claude/skills` for Claude Code. It adds a marked Flutter block to selected user files in `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md` and `~/.gemini/GEMINI.md`. Project setup uses the corresponding project root files. Local guidance takes precedence. Agent selection can vary. See the [evaluation](EVALUATION.md).
 
 <details>
-<summary>Preview, upgrade or remove global pairing</summary>
+<summary>Updates, previous versions and removal</summary>
 
-- Append `--dry-run` to preview the paths without changing skills or instructions.
-- Repeat the command safely with an identical install. It recognizes unmodified Sonar 0.1.0 and 0.1.1. If an existing file differs, review and back up your edits before retrying.
-- Replace `--global-pair` with `--unpair` to remove matching rule blocks. This leaves the skills and any empty instruction files in place.
-- The [installer source](tools/global/install.cjs) ships with Sonar and [Keel at the tested revision](https://github.com/rizkyhamdana/flutter-keel/tree/65104ea1f0b48ce558977ccb051c3503ae809210). No separate Keel download or Python setup is needed for global pairing.
+The CLI records ownership in `.flutter-sonar/installation.json` under your home or project directory. Keep this file for updates and removal. Review local edits if a conflict stops a command. To switch agents or pairing mode, uninstall the managed setup first. Uninstall may leave empty instruction files.
+
+For a previous global installation, run `npx flutter-sonar install -g --agents all` to register matching files. Earlier files remain user-owned. Use `npx flutter-sonar --unpair` to remove matching legacy global blocks. The previous `--global-pair` option still works. Avoid combining the legacy project pairing script and managed project installation in the same directory.
+
+The [GitHub package](https://github.com/rizkyhamdana/flutter-sonar/releases/download/v0.1.3/flutter-sonar-0.1.3.tgz) contains the same CLI as npm.
 
 </details>
 
@@ -55,7 +78,7 @@ From a Flutter project, use the [Skills CLI](https://github.com/vercel-labs/skil
 npx skills add rizkyhamdana/flutter-sonar --skill flutter-sonar
 ```
 
-Or download the [v0.1.2 archive](https://github.com/rizkyhamdana/flutter-sonar/releases/download/v0.1.2/flutter-sonar-v0.1.2.zip), extract it and run `python3 install.py` from the extracted folder for a personal installation. Use Python 3.10 or later. Choose one installation method per client.
+Or download the [v0.1.3 archive](https://github.com/rizkyhamdana/flutter-sonar/releases/download/v0.1.3/flutter-sonar-v0.1.3.zip), extract it and run `python3 install.py` from the extracted folder for a personal installation. Use Python 3.10 or later. Choose one installation method per client.
 
 | Local client | Try this after installation |
 | --- | --- |
@@ -127,7 +150,7 @@ The coverage score measures topics addressed in one diagnostic answer per client
 
 Sonar works independently and respects your project's conventions. For architecture rules and debt tracking, see [Flutter Keel](https://github.com/rizkyhamdana/flutter-keel).
 
-## Pair with Flutter Keel in one project only
+## Legacy project pairing with the Skills CLI
 
 For a mixed review, Keel checks where a change belongs. Sonar traces what happens when the user leaves a screen or requests finish out of order. Try asking *“Should the page fetch data directly? Refresh sometimes overwrites my latest selection. How should we test this?”*
 

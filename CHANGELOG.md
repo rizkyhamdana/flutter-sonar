@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.3] — 2026-12-20
+
+- Added an interactive npm CLI with agent detection, global and project scope, optional Keel integration, and dry runs.
+- Added doctor, update and uninstall commands. The installer tracks managed files and checks for local edits before removal.
+
 ## [0.1.2] — 2026-12-20
 
 - Added a one-command global installation for Flutter Sonar and Flutter Keel in Codex, Claude Code and Antigravity. The release package bundles both skills and Keel commands.

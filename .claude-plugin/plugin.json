@@ -1,6 +1,6 @@
 {
   "name": "flutter-sonar",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Diagnose Flutter build and runtime problems, test mobile behavior and explain engineering decisions with evidence.",
   "author": {
     "name": "rizkyhamdana"

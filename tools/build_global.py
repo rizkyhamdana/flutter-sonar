@@ -16,6 +16,7 @@ with tempfile.TemporaryDirectory() as tmp:
     package = Path(tmp) / "package"
     shutil.copytree(root / "tools/global", package)
     shutil.copy(root / "LICENSE", package)
+    shutil.copy(root / "README.md", package)
     shutil.copytree(root / "skills/flutter-sonar", package / "skills/flutter-sonar",
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"))
     git = ["git", "-C", str(args.keel)]
