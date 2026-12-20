@@ -1,0 +1,9 @@
+{
+  "name": "flutter-sonar",
+  "version": "0.1.2",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "bin": { "flutter-sonar": "install.cjs" },
+  "files": ["install.cjs", "skills", "KEEL-LICENSE", "LICENSE"]
+}

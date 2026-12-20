@@ -42,3 +42,8 @@ for client in ("codex", "claude", "cursor"):
     if market["plugins"][0]["name"] != skill.name or plugin["skills"] not in ("./skills/", ["./skills/"]):
         raise SystemExit(f"Check {client} skill discovery")
 print(f"Layout and links OK. Found {len(guides)} guides.")
+package = json.loads((root / "tools/global/package.json").read_text())
+if package["version"] != release[1] or package["name"] != skill.name:
+    raise SystemExit("Global installer version or name mismatch")
+if f"/v{release[1]}/flutter-sonar-{release[1]}.tgz" not in (root / "README.md").read_text():
+    raise SystemExit("README global release URL mismatch")

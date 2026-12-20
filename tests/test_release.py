@@ -54,7 +54,7 @@ class ReleaseTests(unittest.TestCase):
         for file in ("README.md", "EVALUATION.md", "validate.py", "LICENSE",
                      "CHANGELOG.md", "CONTRIBUTING.md"):
             shutil.copy(ROOT / file, self.app)
-        for folder in ("skills", "evidence", "brand", ".agents", ".claude-plugin", ".codex-plugin", ".cursor-plugin"):
+        for folder in ("tools", "skills", "evidence", "brand", ".agents", ".claude-plugin", ".codex-plugin", ".cursor-plugin"):
             shutil.copytree(ROOT / folder, self.app / folder)
         cmd = [sys.executable, "validate.py"]
         subprocess.run(cmd, cwd=self.app, check=True)

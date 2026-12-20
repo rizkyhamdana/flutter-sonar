@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.2] — 2026-12-20
+
+- Added a one-command global installation for Flutter Sonar and Flutter Keel in Codex, Claude Code and Antigravity. The release package bundles both skills and Keel commands.
+- Added preview and unpair options. The installer checks for conflicting files before writing and preserves existing project rules.
+
 ## [0.1.1] — 2026-12-20
 
 - Improved skill discovery for reviews combining Flutter architecture and runtime behavior.

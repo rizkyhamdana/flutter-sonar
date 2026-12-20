@@ -19,13 +19,43 @@ A slow second build and choppy scrolling call for different measurements. A scre
 
 ## Quick start
 
+### Install Sonar and Keel once for all Flutter projects
+
+Run this command from any directory with Node.js 18+ and npx. It downloads the versioned package from GitHub Releases. Start a fresh Codex, Claude Code or Antigravity session afterward.
+
+```sh
+npx -y --package=https://github.com/rizkyhamdana/flutter-sonar/releases/download/v0.1.2/flutter-sonar-0.1.2.tgz flutter-sonar --global-pair
+```
+
+**No per-project setup.** Try asking “Refresh sometimes overwrites my latest selection. Should the page call the repository directly? How do we test the fix?”
+
+| Flutter task | Guidance |
+| --- | --- |
+| Architecture and runtime behavior together | Keel checks layer boundaries. Sonar traces state changes and regression tests. |
+| Architecture audit only | Keel |
+| Runtime debugging only | Sonar |
+
+The installer adds six skills under `~/.agents/skills` and `~/.claude/skills` and a marked Flutter-only block in `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md` and `~/.gemini/GEMINI.md`. It creates missing files and prefers local project guidance. Your project files stay untouched. Automatic selection still depends on the client. See the [global checks](EVALUATION.md).
+
+<details>
+<summary>Preview, upgrade or remove global pairing</summary>
+
+- Append `--dry-run` to preview the paths without changing skills or instructions.
+- Repeat the command safely with an identical install. It recognizes unmodified Sonar 0.1.0 and 0.1.1. If an existing file differs, review and back up your edits before retrying.
+- Replace `--global-pair` with `--unpair` to remove matching rule blocks. This leaves the skills and any empty instruction files in place.
+- The [installer source](tools/global/install.cjs) ships with Sonar and [Keel at the tested revision](https://github.com/rizkyhamdana/flutter-keel/tree/65104ea1f0b48ce558977ccb051c3503ae809210). No separate Keel download or Python setup is needed for global pairing.
+
+</details>
+
+### Install Sonar alone
+
 From a Flutter project, use the [Skills CLI](https://github.com/vercel-labs/skills) and select your agent.
 
 ```sh
 npx skills add rizkyhamdana/flutter-sonar --skill flutter-sonar
 ```
 
-Or download the [v0.1.1 archive](https://github.com/rizkyhamdana/flutter-sonar/releases/download/v0.1.1/flutter-sonar-v0.1.1.zip), extract it and run `python3 install.py` from the extracted folder for a personal installation. Use Python 3.10 or later. Choose one installation method per client.
+Or download the [v0.1.2 archive](https://github.com/rizkyhamdana/flutter-sonar/releases/download/v0.1.2/flutter-sonar-v0.1.2.zip), extract it and run `python3 install.py` from the extracted folder for a personal installation. Use Python 3.10 or later. Choose one installation method per client.
 
 | Local client | Try this after installation |
 | --- | --- |
@@ -97,11 +127,11 @@ The coverage score measures topics addressed in one diagnostic answer per client
 
 Sonar works independently and respects your project's conventions. For architecture rules and debt tracking, see [Flutter Keel](https://github.com/rizkyhamdana/flutter-keel).
 
-## Pair with Flutter Keel
+## Pair with Flutter Keel in one project only
 
 For a mixed review, Keel checks where a change belongs. Sonar traces what happens when the user leaves a screen or requests finish out of order. Try asking *“Should the page fetch data directly? Refresh sometimes overwrites my latest selection. How should we test this?”*
 
-Installing the skills alone leaves selection to the agent. For consistent project guidance, run the following from the Flutter project root. Skip the first line if Keel is already installed locally.
+Skip this section if you used global pairing. Installing the skills alone leaves selection to the agent. For consistent project guidance, run the following from the Flutter project root. Skip the first line if Keel is already installed locally.
 
 ```sh
 npx -y skills add rizkyhamdana/flutter-keel -a codex claude-code antigravity -y

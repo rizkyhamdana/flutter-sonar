@@ -1,5 +1,11 @@
 # Manual evaluation
 
+## Global pairing in 0.1.2
+
+The global guidance was exercised on the Flutter Weather fixture described below, without project skills, pairing files or skill names in the prompts. One English and one Indonesian mixed review per CLI produced six successful reads of both global skills (2/2 each for Codex, Claude Code and Antigravity). The project checksums stayed unchanged. This checks discovery on one machine and one example. It does not measure answer quality or guarantee automatic selection.
+
+Those sessions used the manually installed global rules that the new installer reproduces. The release tarball was tested separately with Node 22 in isolated home directories. Checks covered a fresh install, unmodified Sonar 0.1.0 and 0.1.1 upgrades, repeated runs and comparison against the six previously tested skill directories. A dry run against the earlier global setup reported no changes. Unit tests also exercise removal, local edits, symlinks and paths containing spaces. No Windows or hosted agent runs were performed.
+
 ## Paired discovery in 0.1.1
 
 These tests measured which local instructions the agent opened. They do not measure implementation accuracy or guarantee future selection.
